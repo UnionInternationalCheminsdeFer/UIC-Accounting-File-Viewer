@@ -1,13 +1,16 @@
 package Accounting.actions;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+
+import java.util.ArrayList;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CompoundCommand;
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -29,9 +32,7 @@ import Accounting.presentation.AccountingEditor;
 import Accounting.presentation.AccountingEditorPlugin;
 import Accounting.utils.AccountingUtils;
 
-
-
-public class ImportCarriersAction extends ImportCsvDataAction {
+public class ImportCarriersAction extends ImportExcelDataAction {
 
 
 	public ImportCarriersAction(IEditingDomainProvider editingDomainProvider) {
@@ -57,11 +58,10 @@ public class ImportCarriersAction extends ImportCsvDataAction {
 			return;
 		}
 		
-		final BufferedReader br = super.getReader(NationalLanguageSupport.ImportCarriersAction_4, StandardCharsets.UTF_8.name());
+		Workbook workbook = super.getWorkbook(NationalLanguageSupport.ImportCarriersAction_4);
 
+		if (workbook == null) return;
 
-		if (br == null) return;
-		
 		IRunnableWithProgress operation =	new IRunnableWithProgress() {
 			// This is the method that gets invoked when the operation runs.
 
@@ -80,27 +80,29 @@ public class ImportCarriersAction extends ImportCsvDataAction {
 					monitor.subTask(NationalLanguageSupport.ImportCarriersAction_7);
 			    	Carriers newCarriers = AccountingFactory.eINSTANCE.createCarriers();
 
-			        String st; 
-			        boolean isFirstLine = true;
+			        Sheet sheet = workbook.getSheetAt(0);
+			        
+			        int firstRow = sheet.getFirstRowNum();
+			        int lastRow = sheet.getLastRowNum();
+			        
 					CompoundCommand command =  new CompoundCommand();
 					
-					while ((st = br.readLine()) != null) {
-							
-							Carrier carrier = decodeLine(st);
-							
-							if (!isFirstLine) {
-								if (carrier != null) {
-									newCarriers.getCarriers().add(carrier);	
-								}
-							} else {
-								isFirstLine = false;
-							}
+					for (int i = firstRow ; i < lastRow + 1 ; i++){
+						
+						Row row = sheet.getRow(i);
+						
+						ArrayList<Carrier> carriers = decodeRow(row);
+						
+						if (carriers != null 
+							&& carriers.isEmpty() 
+							&&	!carriers.getFirst().getName().startsWith("Organisation Name")) {
+							newCarriers.getCarriers().addAll(carriers);	
 							monitor.worked(1);
 						}
-
+					}
 			        
 			        int added = 0;
-			        int updated = 0;
+			        int updated = 0; 
 
 			        
 					monitor.subTask(NationalLanguageSupport.ImportCarriersAction_8);
@@ -134,7 +136,7 @@ public class ImportCarriersAction extends ImportCsvDataAction {
 
 					monitor.done();
 					
-				} catch (IOException e) {
+				} catch (Exception e) {
 					AccountingUtils.addWorkflowStep("Import of Carriers abandoned", editor);
 					AccountingUtils.writeConsoleStackTrace(e, editor);
 					return;			
@@ -160,25 +162,53 @@ public class ImportCarriersAction extends ImportCsvDataAction {
 		
 	}
 
-
-
-	private Carrier decodeLine(String st) {
-		String[] strings = splitCsv(st);
-		if (strings.length < 3) return null;
+	private ArrayList<Carrier> decodeRow(Row row) {
 		
-		if (strings[0].length() == 4) {
-			Carrier carrier = AccountingFactory.eINSTANCE.createCarrier();
-			carrier.setCode(strings[0]);
-			
-			String nameUTF8 = null;
-			nameUTF8 = strings[2];			
-			
-			carrier.setName(nameUTF8);
-			carrier.setShortName(strings[1]);
-			return carrier;
+		ArrayList<Carrier> carriers = new ArrayList<Carrier>();
+		
+		Cell carrierCode = row.getCell(3);
+		Cell secondCode = row.getCell(4);
+		Cell carrierAbbreviation = row.getCell(2);
+		Cell carrierName = row.getCell(1);		
+		
+		Carrier carrier = AccountingFactory.eINSTANCE.createCarrier();
+		
+		if ( carrierCode.getCellType().equals(CellType.STRING) 
+			&&
+			 carrierCode.getStringCellValue().length() == 4) {
+			carrier.setCode(carrierCode.getStringCellValue());
+		} else {
+			return null;
 		}
-		return null;
 
+		if ( carrierAbbreviation.getCellType().equals(CellType.STRING) 
+				&&
+			carrierCode.getStringCellValue().length() > 0) {
+			carrier.setShortName(carrierAbbreviation.getStringCellValue());
+		} 
+		
+		if ( carrierName.getCellType().equals(CellType.STRING) 
+				&&
+			 carrierCode.getStringCellValue().length() > 0) {
+			 carrier.setName(carrierName.getStringCellValue());
+		} 	
+		
+		carriers.add(carrier);
+		
+		if (secondCode != null 
+			&& secondCode.getStringCellValue() != null 
+			&& secondCode.getStringCellValue().length() == 4) {
+			
+			Carrier carrier2 = AccountingFactory.eINSTANCE.createCarrier();
+			
+			carrier2.setName(carrier.getName());
+			carrier2.setShortName(carrier.getShortName());
+			carrier2.setCode(secondCode.getStringCellValue());
+			
+			carriers.add(carrier2);
+		}
+
+		return carriers;
 	}
 
 }

@@ -49,6 +49,7 @@ import org.eclipse.ui.actions.BaseSelectionListenerAction;
 
 import Accounting.actions.AccountingValidateAction;
 import Accounting.actions.DeleteFolderAction;
+import Accounting.actions.ExportExcelAction;
 import Accounting.actions.ExportJsonAction;
 import Accounting.actions.ImportCarriersAction;
 import Accounting.actions.ImportJsonAction;
@@ -214,6 +215,7 @@ public class AccountingActionBarContributor
 	protected ImportJsonAction importJsonAction = null;	
 	protected ExportJsonAction exportJsonAction = null;	
 	protected ShowSummaryAction showSummaryAction = null;	
+	protected ExportExcelAction exportExcelAction = null;	
 	protected SearchControlContribution filter = SearchControlContribution.getInstance();
 	
 	/**
@@ -275,7 +277,10 @@ public class AccountingActionBarContributor
 		if (showSummaryAction == null) {
 			showSummaryAction = new ShowSummaryAction(this);
 		}
-		
+
+		if (exportExcelAction == null) {
+			exportExcelAction = new ExportExcelAction(this);	
+		}
 		if (deleteAction == null) {
 			deleteAction = new DeleteFolderAction();
 		}
@@ -288,6 +293,7 @@ public class AccountingActionBarContributor
 			accountingActions.add(importJsonAction);	
 			accountingActions.add(exportJsonAction);				
 			accountingActions.add(showSummaryAction);
+			accountingActions.add(exportExcelAction);
 		}
 
 		
@@ -324,12 +330,14 @@ public class AccountingActionBarContributor
 			toolBarManager.add(new Separator("accounting-settings"));
 			toolBarManager.add(new Separator("accounting-additions"));
 		}
-		
+
 		toolBarManager.insertAfter("accounting-settings",importCarriersAction);
 		
+		toolBarManager.insertAfter("accounting-additions",exportExcelAction);	
 		toolBarManager.insertAfter("accounting-additions",exportJsonAction);	
 		toolBarManager.insertAfter("accounting-additions",showSummaryAction);	
 		toolBarManager.insertAfter("accounting-additions",importJsonAction);	
+
 		
 		toolBarManager.add(new Separator("filter"));
 		toolBarManager.insertAfter("filter",filter);
