@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 
 import accountingModelV1.AccountingDataDelivery;
 
@@ -18,9 +19,9 @@ public class ExportAccountingFile {
 		
 		ObjectMapper mapper = new ObjectMapper();
 		mapper.setSerializationInclusion(JsonInclude.Include.NON_DEFAULT);
+		mapper.enable(SerializationFeature.WRAP_ROOT_VALUE);
 		//mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
 		//mapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
-
 		
 		if (!file.exists()) {
 				file.createNewFile();

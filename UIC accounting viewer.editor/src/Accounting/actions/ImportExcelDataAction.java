@@ -47,7 +47,7 @@ public abstract class ImportExcelDataAction extends BasicAction {
 		
         FileDialog fd = new FileDialog( Display.getDefault().getActiveShell(), SWT.READ_ONLY);
         fd.setText(text);
-        String[] filterExt = { "*.xslx" }; //$NON-NLS-1$
+        String[] filterExt = { "*.xlsx" }; //$NON-NLS-1$
         fd.setFilterExtensions(filterExt);
         String path = fd.open();
         

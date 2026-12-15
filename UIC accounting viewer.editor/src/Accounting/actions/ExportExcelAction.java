@@ -153,7 +153,7 @@ public class ExportExcelAction extends BasicAction {
 					
 					} catch (Exception e) {
 						AccountingUtils.addWorkflowStep("Export abandoned to Excel file: " + path, editor);
-						AccountingUtils.writeConsoleError("Export failed", editor);
+						AccountingUtils.writeConsoleError("Export failed: " + e.getMessage(), editor);
 						AccountingUtils.writeConsoleStackTrace(e, editor);
 					
 					}  finally {

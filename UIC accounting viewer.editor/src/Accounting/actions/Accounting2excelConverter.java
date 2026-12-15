@@ -127,7 +127,17 @@ public class Accounting2excelConverter {
 		sheet.setColumnWidth(1, 4000);
 		
 		addCell(header, headerStyle, "Delivery-Id");
-
+		addCell(header, headerStyle, "Creation date");
+		addCell(header, headerStyle, "Start of the settlement period");
+		addCell(header, headerStyle, "End of the settlement period");
+		addCell(header, headerStyle, "Invoice Recipient");
+		addCell(header, headerStyle, "Invoice Recipient code");
+		addCell(header, headerStyle, "Invoicing party");
+		addCell(header, headerStyle, "Invoicing party code");		
+		addCell(header, headerStyle, "Payment type");
+		
+		
+		
 		Row data = sheet.createRow(1);
 		
 		addCell(data, style, delivery.getId());
@@ -144,8 +154,9 @@ public class Accounting2excelConverter {
 	private void addCompanyCell(Row row, CellStyle style, Carrier company) {
 		if (company != null) {
 			addCell(row, style, company.getName());
+			addCell(row, style, company.getCode());
 		} else {
-			addEmptyCells(row, style,1);
+			addEmptyCells(row, style,2);
 		}
 	}
 
@@ -286,7 +297,7 @@ public class Accounting2excelConverter {
 		StringBuffer sb = new StringBuffer();
 		
 		for (Carrier item : carriers) {
-			sb.append(item).append('\n');
+			sb.append(" - ").append(item).append('\n');
 		}
         String value = sb.toString();
 		
@@ -311,7 +322,7 @@ public class Accounting2excelConverter {
 		StringBuffer sb = new StringBuffer();
 		
 		for (String item : items) {
-			sb.append(item).append('\n');
+			sb.append(" - ").append(item).append('\n');
 		}
         String value = sb.toString();
 		
