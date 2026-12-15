@@ -163,7 +163,7 @@ public class AccountingJsonImporter {
 				mObj.setAccountingType(AccountingType.get(jObj.getAccountingType().value()));
 			}
 			
-			mObj.setAccountedAmounts(convertAmounts(jObj.getAccountedAmounts()));
+			mObj.setAccountedAmounts(convertAmounts(jObj.getAccountedAmounts(),jObj));
 			if (jObj.getId() != null) {
 			  mObj.setId(jObj.getId().toString());
 			}
@@ -343,7 +343,7 @@ public class AccountingJsonImporter {
 	}
 
 
-	private AccountedAmounts convertAmounts(List<AccountedAmount> jObjL) {
+	private AccountedAmounts convertAmounts(List<AccountedAmount> jObjL, AccountingRecord record) {
 		
 		AccountedAmounts mObjL = AccountingFactory.eINSTANCE.createAccountedAmounts();
 		
@@ -357,14 +357,28 @@ public class AccountingJsonImporter {
 			
 			mObj.setCommission(jObj.getCommission());
 			
-			mObj.setFee(jObj.getAfterSaleFee());
+			if (jObj.getAfterSaleFee() != null) {
+				mObj.setFee(jObj.getAfterSaleFee());
+			} else {
+				AccountingUtils.writeConsoleError("Fee indicator missing in record: " + record.getId() + " replaced by false", editor);
+				mObj.setFee(false);
+			}
 			
 			mObj.setCurrency(getCurrency(jObj.getCurrency()));
 			
-			mObj.setGrossAmount(jObj.getGrossAmount());
+			if (jObj.getGrossAmount() != null) {
+			  mObj.setGrossAmount(jObj.getGrossAmount());
+		    } else {
+			  AccountingUtils.writeConsoleError("Gross amount indicator missing in record: " + record.getId() + " replaced by false", editor);
+			  mObj.setGrossAmount(false);
+	     	}			
 
-			mObj.setCommission(jObj.getCommission());
-			
+			if (jObj.getCommission() != null) {
+			  mObj.setCommission(jObj.getCommission());
+		    } else {
+			  AccountingUtils.writeConsoleError("Commission indicator missing in record: " + record.getId() + " replaced by false", editor);
+			  mObj.setGrossAmount(false);
+	     	}
 			mObj.setAmount(convertToDecimal(jObj.getAmount(),jObj.getScale()));
 			
 			mObj.setRate(convertToDecimal(jObj.getCommissionRate(),jObj.getCommissionRateScale()));

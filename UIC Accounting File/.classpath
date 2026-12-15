@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
-	<classpathentry exported="true" kind="lib" path="libs/"/>
+	<classpathentry exported="true" kind="lib" path="libs" sourcepath="libs"/>
 	<classpathentry exported="true" kind="lib" path="libs/jackson-annotations-2.13.0-rc1.jar">
 		<attributes>
 			<attribute name="module" value="true"/>

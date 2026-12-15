@@ -119,11 +119,11 @@ public class ExportJsonAction extends BasicAction {
 			
 
 			
-			String name = accounting.getAccountingFile().getAccountingDelivery().getInvoicingParty().getShortName()
+			String name = accounting.getAccountingFile().getAccountingDelivery().getInvoicingParty().getCode()
 					+ "_"
-					+ accounting.getAccountingFile().getAccountingDelivery().getInvoiceRecipient().getShortName()
+					+ accounting.getAccountingFile().getAccountingDelivery().getInvoiceRecipient().getCode()
 					+ "_"
-					+ accounting.getAccountingFile().getAccountingDelivery().getCreationDate().toString();
+					+ accounting.getAccountingFile().getAccountingDelivery().getId();
 		
             final File file = getFile(name);
 			if (file == null) {
